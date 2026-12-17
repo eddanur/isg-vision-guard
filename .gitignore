@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+snapshots/
+database/*.db
+models/*.pt
+yolo11n.pt
+videos/*.mp4
+videos/*.avi
+videos/*.mov
