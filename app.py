@@ -229,16 +229,53 @@ else:
     rapor_df.columns = ["Kayıt No", "Tarih", "İhlal Türü", "Güven Oranı (%)", "Görüntü Dosyası"]
 
     st.subheader("İhlal Kayıtları Tablosu")
-    st.dataframe(rapor_df, use_container_width=True, hide_index=True)
 
-    # Otomatik sütun genişlikli Excel (.xlsx) çıktısı
-    excel_buffer = io.BytesIO()
-    with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
-        rapor_df.to_excel(writer, index=False, sheet_name="Ihlal_Kayitlari")
-        sayfa = writer.sheets["Ihlal_Kayitlari"]
-        for sutun in sayfa.columns:
-            en_uzun = max(len(str(hucre.value or "")) for hucre in sutun)
-            sayfa.column_dimensions[sutun[0].column_letter].width = en_uzun + 4
+# Canlı filtreleme alanları
+col_filtre1, col_filtre2 = st.columns([2, 1])
+with col_filtre1:
+    tum_turler = sorted(rapor_df["İhlal Türü"].dropna().unique())
+    secilen_turler = st.multiselect(
+        "İhlal Türüne Göre Filtrele",
+        options=tum_turler,
+        default=tum_turler,
+    )
+with col_filtre2:
+    min_guven = st.slider(
+        "Minimum Güven Oranı (%)",
+        min_value=0,
+        max_value=100,
+        value=0,
+        step=5,
+    )
+
+filtreli_df = rapor_df[
+    (rapor_df["İhlal Türü"].isin(secilen_turler))
+    & (rapor_df["Güven Oranı (%)"] >= min_guven)
+]
+
+st.caption(f"Gösterilen kayıt: {len(filtreli_df)} / {len(rapor_df)}")
+st.dataframe(
+    filtreli_df,
+    width="stretch",
+    hide_index=True,
+    column_config={
+        "Güven Oranı (%)": st.column_config.ProgressColumn(
+            "Güven Oranı (%)",
+            min_value=0,
+            max_value=100,
+            format="%d%%",
+        )
+    },
+)
+
+# Otomatik sütun genişlikli Excel (.xlsx) çıktısı
+excel_buffer = io.BytesIO()
+with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
+    filtreli_df.to_excel(writer, index=False, sheet_name="Ihlal_Kayitlari")
+    sayfa = writer.sheets["Ihlal_Kayitlari"]
+    for sutun in sayfa.columns:
+        en_uzun = max(len(str(hucre.value or "")) for hucre in sutun)
+        sayfa.column_dimensions[sutun[0].column_letter].width = en_uzun + 4
 
     st.download_button(
         label="📥 İhlal Raporunu Excel (.xlsx) Olarak İndir",
