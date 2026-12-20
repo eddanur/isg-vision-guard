@@ -10,9 +10,11 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from ultralytics import YOLO
+from auth import giris_kontrolu
 
 st.set_page_config(page_title="İSG Vision Guard", layout="wide")
 st.title("🦺 İSG Vision Guard - İhlal Takip Paneli")
+aktif_kullanici = giris_kontrolu()
 
 DB_PATH = "database/ihlal_kayitlari.db"
 MODEL_PATH = "models/best.pt"
