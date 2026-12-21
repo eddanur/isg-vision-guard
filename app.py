@@ -10,11 +10,13 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from ultralytics import YOLO
+
 from auth import giris_kontrolu
+from takip import durum_takip_paneli
 
 st.set_page_config(page_title="İSG Vision Guard", layout="wide")
-st.title("🦺 İSG Vision Guard - İhlal Takip Paneli")
 aktif_kullanici = giris_kontrolu()
+st.title("🦺 İSG Vision Guard - İhlal Takip Paneli")
 
 DB_PATH = "database/ihlal_kayitlari.db"
 MODEL_PATH = "models/best.pt"
@@ -162,7 +164,7 @@ else:
 
             onizleme.image(
                 cv2.cvtColor(annotated_frame, cv2.COLOR_BGR2RGB),
-                use_container_width=True,
+                width="stretch",
             )
 
             ihlal_var_mi = any(
@@ -188,6 +190,8 @@ conn.close()
 
 if df.empty:
     st.warning("Henüz veritabanında kayıtlı ihlal bulunmuyor.")
+    st.divider()
+    durum_takip_paneli(pd.DataFrame(), aktif_kullanici)
 else:
     col1, col2, col3 = st.columns(3)
     col1.metric("Toplam İhlal", len(df))
@@ -202,7 +206,7 @@ else:
         sayim = df["ihlal_turu"].value_counts().reset_index()
         sayim.columns = ["İhlal Türü", "Sayı"]
         fig = px.bar(sayim, x="İhlal Türü", y="Sayı", color="İhlal Türü", text="Sayı")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with sag:
         st.subheader("Son Analiz Görüntüsü")
@@ -211,14 +215,12 @@ else:
             st.image(
                 son_yol,
                 caption=f"Tarih: {df.iloc[0]['tarih']}",
-                use_container_width=True,
+                width="stretch",
             )
         else:
             st.info("Görüntü dosyası bulunamadı.")
 
-    st.subheader("İhlal Kayıtları Tablosu")
-    st.dataframe(df, use_container_width=True)
-# Türkçe isimlendirme ve Excel raporu hazırlama
+    # Türkçe isimlendirme ve Excel raporu hazırlama
     turkce_isimler = {
         "NO-Hardhat": "Baretsiz Çalışma",
         "NO-Safety Vest": "Yeleksiz Çalışma",
@@ -232,52 +234,52 @@ else:
 
     st.subheader("İhlal Kayıtları Tablosu")
 
-# Canlı filtreleme alanları
-col_filtre1, col_filtre2 = st.columns([2, 1])
-with col_filtre1:
-    tum_turler = sorted(rapor_df["İhlal Türü"].dropna().unique())
-    secilen_turler = st.multiselect(
-        "İhlal Türüne Göre Filtrele",
-        options=tum_turler,
-        default=tum_turler,
-    )
-with col_filtre2:
-    min_guven = st.slider(
-        "Minimum Güven Oranı (%)",
-        min_value=0,
-        max_value=100,
-        value=0,
-        step=5,
-    )
-
-filtreli_df = rapor_df[
-    (rapor_df["İhlal Türü"].isin(secilen_turler))
-    & (rapor_df["Güven Oranı (%)"] >= min_guven)
-]
-
-st.caption(f"Gösterilen kayıt: {len(filtreli_df)} / {len(rapor_df)}")
-st.dataframe(
-    filtreli_df,
-    width="stretch",
-    hide_index=True,
-    column_config={
-        "Güven Oranı (%)": st.column_config.ProgressColumn(
-            "Güven Oranı (%)",
+    # Canlı filtreleme alanları
+    col_filtre1, col_filtre2 = st.columns([2, 1])
+    with col_filtre1:
+        tum_turler = sorted(rapor_df["İhlal Türü"].dropna().unique())
+        secilen_turler = st.multiselect(
+            "İhlal Türüne Göre Filtrele",
+            options=tum_turler,
+            default=tum_turler,
+        )
+    with col_filtre2:
+        min_guven = st.slider(
+            "Minimum Güven Oranı (%)",
             min_value=0,
             max_value=100,
-            format="%d%%",
+            value=0,
+            step=5,
         )
-    },
-)
 
-# Otomatik sütun genişlikli Excel (.xlsx) çıktısı
-excel_buffer = io.BytesIO()
-with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
-    filtreli_df.to_excel(writer, index=False, sheet_name="Ihlal_Kayitlari")
-    sayfa = writer.sheets["Ihlal_Kayitlari"]
-    for sutun in sayfa.columns:
-        en_uzun = max(len(str(hucre.value or "")) for hucre in sutun)
-        sayfa.column_dimensions[sutun[0].column_letter].width = en_uzun + 4
+    filtreli_df = rapor_df[
+        (rapor_df["İhlal Türü"].isin(secilen_turler))
+        & (rapor_df["Güven Oranı (%)"] >= min_guven)
+    ]
+
+    st.caption(f"Gösterilen kayıt: {len(filtreli_df)} / {len(rapor_df)}")
+    st.dataframe(
+        filtreli_df,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Güven Oranı (%)": st.column_config.ProgressColumn(
+                "Güven Oranı (%)",
+                min_value=0,
+                max_value=100,
+                format="%d%%",
+            )
+        },
+    )
+
+    # Otomatik sütun genişlikli Excel (.xlsx) çıktısı
+    excel_buffer = io.BytesIO()
+    with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
+        filtreli_df.to_excel(writer, index=False, sheet_name="Ihlal_Kayitlari")
+        sayfa = writer.sheets["Ihlal_Kayitlari"]
+        for sutun in sayfa.columns:
+            en_uzun = max(len(str(hucre.value or "")) for hucre in sutun)
+            sayfa.column_dimensions[sutun[0].column_letter].width = en_uzun + 4
 
     st.download_button(
         label="📥 İhlal Raporunu Excel (.xlsx) Olarak İndir",
@@ -285,3 +287,6 @@ with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
         file_name=f"isg_ihlal_raporu_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
+
+    st.divider()
+    durum_takip_paneli(rapor_df, aktif_kullanici)
