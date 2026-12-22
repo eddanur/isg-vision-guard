@@ -12,6 +12,7 @@ import streamlit as st
 from ultralytics import YOLO
 
 from auth import giris_kontrolu
+from rapor_pdf import pdf_rapor_paneli
 from takip import durum_takip_paneli
 
 st.set_page_config(page_title="İSG Vision Guard", layout="wide")
@@ -290,3 +291,6 @@ else:
 
     st.divider()
     durum_takip_paneli(rapor_df, aktif_kullanici)
+
+    st.divider()
+    pdf_rapor_paneli(rapor_df, aktif_kullanici)
