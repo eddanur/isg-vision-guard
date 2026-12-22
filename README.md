@@ -27,7 +27,7 @@
 - **KVKK Uyumlu Yüz Bulanıklaştırma:** `Person` sınıfı algılandığında üst %25'lik yüz bölgesi OpenCV `GaussianBlur` `(51, 51)` ile **etiket çiziminden önce** bulanıklaştırılır; böylece uyarı kutuları ve yazılar net kalır (sol menüden açılıp kapatılabilir).
 - **Canlı Analiz Ayarları:** Güven eşiği (`0.15–0.90`, varsayılan `0.50`) ve video kare atlama hızı (`5–60`, varsayılan `15`) kontrolleri.
 - **Görselleştirme ve Canlı Filtreleme:** Plotly dağılım grafiği, son kanıt görüntüsü, güven oranı ilerleme çubuğu (`0–100%`), ihlal türü ve minimum güven oranına göre anlık filtreleme.
-- **Durum Takibi ve İşlem Geçmişi (`takip.py`):** Her kayıt için `Açık`, `İnceleniyor`, `Kapatıldı` durum takibi, sorumlu kişi, aksiyon notu, **Yanlış Alarm (False Positive)** işaretleme ve `islem_gecmisi` tablosunda oturum/güncelleme kayıtları (**Audit Log**, son 200 işlem).
+- **Durum Takibi ve İşlem Geçmişi (`takip.py`):** Her kayıt için `Açık`, `İnceleniyor`, `Kapatıldı` durum takibi, sorumlu kişi, aksiyon notu, **Yanlış Alarm (False Positive)** işaretleme ve `islem_gecmisi` tablosunda oturum/güncelleme kayıtları (**Audit Log**).
 - **Excel Raporlama (`openpyxl`):** Filtrelenmiş kayıtları otomatik sütun genişlikli `.xlsx` dosyası (`Ihlal_Kayitlari` sayfası) olarak indirme.
 - **Türkçe PDF İhlal Tutanağı (`rapor_pdf.py`):** Seçilen kayıt için **1. İhlal Kayıt Bilgileri**, **2. Alınan Aksiyon ve İnceleme Notu**, **3. Kanıt Görüntüsü** ve **4. Onay ve İmzalar** bölümlerinden oluşan A4 PDF tutanak üretimi (Windows Arial Unicode fontu ve `fonts/DejaVuSans.ttf` yedeği ile).
 - **Koyu İSG Teması & Hızlı Başlatma:** `.streamlit/config.toml` tema yapılandırması ve Windows için tek tıkla çalıştırılan `baslat.bat`.
@@ -48,18 +48,6 @@
 
 ---
 
-## 🖼️ Ekran Görüntüleri
-
-| Giriş ve İlk Kurulum | Analiz Paneli ve Filtreleme |
-| :---: | :---: |
-| ![Giriş Ekranı](docs/screenshots/01-giris.png) | ![Analiz Paneli](docs/screenshots/02-panel.png) |
-
-| Durum Takibi ve Audit Log | Türkçe PDF İhlal Tutanağı |
-| :---: | :---: |
-| ![Durum Takibi ve Audit Log](docs/screenshots/03-takip-audit.png) | ![PDF İhlal Tutanağı](docs/screenshots/04-pdf-tutanak.png) |
-
----
-
 ## 🧱 Proje Yapısı
 
 ```text
@@ -72,8 +60,6 @@ isg-vision-guard/
 ├── requirements.txt        # Python bağımlılıkları
 ├── .streamlit/
 │   └── config.toml         # Koyu İSG tema ayarları
-├── docs/
-│   └── screenshots/        # README ekran görüntüleri
 ├── database/               # SQLite veritabanı (.gitignore ile hariç tutulur)
 ├── models/                 # Eğitilmiş model dosyası (best.pt)
 ├── snapshots/              # Analiz sonrası kanıt görüntüleri
